@@ -24,10 +24,10 @@ jobs:
         run: dotnet workload install maui
 
       - name: Restore dependencies
-        run: dotnet restore TaskManager/TaskManager.csproj
+        run: dotnet restore TaskManager/TaskManager.csproj --runtime win-x64
 
       - name: Build MAUI application
-        run: dotnet build TaskManager/TaskManager.csproj --configuration Release --framework net10.0-windows10.0.19041.0 --no-restore
+        run: dotnet build TaskManager/TaskManager.csproj --configuration Release --framework net10.0-windows10.0.19041.0 --runtime win-x64 --no-restore
 
       - name: Run tests
         run: dotnet test TaskManager.Tests/TaskManager.Tests.csproj --configuration Release
