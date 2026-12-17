@@ -31,3 +31,13 @@ jobs:
 
       - name: Run tests
         run: dotnet test TaskManager.Tests/TaskManager.Tests.csproj --configuration Release
+
+      - name: Publish Windows application
+        run: dotnet publish TaskManager/TaskManager.csproj --configuration Release --framework net10.0-windows10.0.19041.0 --runtime win-x64 --no-restore -p:WindowsPackageType=None
+
+      - name: Upload application artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TaskManager-Windows
+          path: TaskManager/bin/Release/net10.0-windows10.0.19041.0/win-x64/publish/
+          if-no-files-found: error
