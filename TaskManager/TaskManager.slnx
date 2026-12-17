@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/TaskManagerSolution/">
+    <Project Path="../TaskManager.Core/TaskManager.Core.csproj" />
+    <Project Path="../TaskManager.Tests/TaskManager.Tests.csproj" />
+    <Project Path="TaskManager.csproj">
+      <Deploy Solution="Debug|*" />
+    </Project>
+  </Folder>
+</Solution>
