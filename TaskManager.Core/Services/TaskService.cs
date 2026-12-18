@@ -66,6 +66,12 @@ public class TaskService : ITaskService
         return await _context.Categories.ToListAsync();
     }
 
+    public async Task AddCategoryAsync(Category category)
+    {
+        _context.Categories.Add(category);
+        await _context.SaveChangesAsync();
+    }
+
     public async Task<Subtask> AddSubtaskAsync(Subtask subtask)
     {
         _context.Subtasks.Add(subtask);
@@ -98,5 +104,25 @@ public class TaskService : ITaskService
             _context.Subtasks.Remove(subtask);
             await _context.SaveChangesAsync();
         }
+    }
+
+    public async Task<bool> DeleteCategoryAsync(int id)
+    {
+        var category = await _context.Categories.FindAsync(id);
+
+        if (category == null)
+            return false;
+
+        bool hasTasks = await _context.TaskItems
+            .AnyAsync(t => t.CategoryId == id);
+
+        if (hasTasks)
+            return false;
+
+        _context.Categories.Remove(category);
+
+        await _context.SaveChangesAsync();
+
+        return true;
     }
 }

@@ -26,6 +26,18 @@ public partial class TaskListViewModel : ObservableObject
     [ObservableProperty]
     private string newSubtaskTitle = string.Empty;
 
+    [ObservableProperty]
+    private string newCategoryName = string.Empty;
+
+    [ObservableProperty]
+    private string newCategoryColor = "#2196F3";
+
+    [ObservableProperty]
+    private bool isCategoryFormVisible;
+
+    [ObservableProperty]
+    private string categoryActionMessage = string.Empty;
+
     public bool IsTaskListEmpty => Tasks.Count == 0;
 
     public TaskListViewModel(ITaskService taskService)
@@ -171,5 +183,70 @@ public partial class TaskListViewModel : ObservableObject
     private async Task DeleteSubtask(Subtask subtask)
     {
         await DeleteSubtaskAsync(subtask);
+    }
+
+    [RelayCommand]
+    private async Task AddCategoryFromInputAsync()
+    {
+        if (string.IsNullOrWhiteSpace(NewCategoryName))
+            return;
+
+        bool alreadyExists = Categories.Any(c =>
+            string.Equals(
+                c.Name.Trim(),
+                NewCategoryName.Trim(),
+                StringComparison.OrdinalIgnoreCase));
+
+        if (alreadyExists)
+            return;
+
+        var category = new Category
+        {
+            Name = NewCategoryName.Trim(),
+            Color = NewCategoryColor
+        };
+
+        await _taskService.AddCategoryAsync(category);
+        
+        Categories.Add(category);
+
+        NewCategoryName = string.Empty;
+        NewCategoryColor = "#2196F3";
+
+        SelectedCategory = category;
+
+        IsCategoryFormVisible = false;
+    }
+
+    [RelayCommand]
+    private void ToggleCategoryForm()
+    {
+        IsCategoryFormVisible = !IsCategoryFormVisible;
+    }
+
+    [RelayCommand]
+    private async Task DeleteCategoryAsync(Category category)
+    {
+        if (category == null)
+            return;
+
+        bool deleted = await _taskService.DeleteCategoryAsync(category.Id);
+
+        if (!deleted)
+        {
+            CategoryActionMessage =
+                $"Нельзя удалить категорию «{category.Name}»: она используется задачами.";
+
+            return;
+        }
+
+        Categories.Remove(category);
+
+        // Если удалили выбранную категорию, выбираем другую
+        if (SelectedCategory?.Id == category.Id)
+            SelectedCategory = Categories.FirstOrDefault();
+
+        CategoryActionMessage =
+            $"Категория «{category.Name}» удалена.";
     }
 }
